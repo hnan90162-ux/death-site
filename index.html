@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مخطط نهائي — واجهة تفاعلية</title>
+<style>
+:root{
+  --bg:#07101a; --panel:#0b1620; --muted:#9aa6b2; --accent:#06b6b4; --card:#071922;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter, Tahoma, system-ui, "Segoe UI", "Noto Kufi Arabic", sans-serif;background:linear-gradient(180deg,#05060a 0%, #07101a 100%);color:#e6eef8;min-height:100vh}
+.app{max-width:1100px;margin:20px auto;padding:18px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand h1{font-size:20px;margin:0}
+.filter{font-size:13px;color:var(--muted)}
+
+.layout{display:flex;gap:16px;margin-top:18px}
+.sidebar{width:230px;background:var(--panel);border-radius:10px;padding:12px;border:1px solid var(--glass)}
+.menu-btn{display:block;width:100%;padding:10px;border-radius:8px;border:none;background:transparent;color:var(--muted);text-align:right;margin-bottom:8px;cursor:pointer;font-size:15px}
+.menu-btn.active{background:linear-gradient(90deg, rgba(6,182,180,0.12), rgba(6,182,180,0.06));color:#dff7f6;border:1px solid rgba(6,182,180,0.12)}
+
+.main{flex:1;background:transparent;padding:8px}
+.card{background:var(--card);padding:14px;border-radius:10px;border:1px solid var(--glass);margin-bottom:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.small{font-size:13px;color:var(--muted)}
+
+.form-row{display:flex;gap:8px;align-items:center}
+.input, .select{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071822;color:var(--muted);min-width:200px}
+.btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#042026;cursor:pointer}
+.btn.secondary{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.02)}
+
+.pre{background:#041015;padding:10px;border-radius:8px;font-family:monospace;overflow:auto;color:#cdebe9}
+.table{width:100%;border-collapse:collapse;margin-top:8px}
+.table td{padding:6px;border-bottom:1px dashed rgba(255,255,255,0.02);font-size:14px}
+
+.footer{opacity:0.6;font-size:13px;margin-top:8px}
+
+/* responsive */
+@media(max-width:880px){.layout{flex-direction:column}.sidebar{width:100%}.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <h1>مخطط نهائي — واجهة تفاعلية</h1>
+      <div class="filter">فلتر الدولة: <strong>اليمن</strong></div>
+    </div>
+    <div>
+      <button id="downloadSnapshot" class="btn secondary">تنزيل نسخة HTML</button>
+      <button id="copyDiagram" class="btn secondary">نسخ نص المخطط</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar card">
+      <button class="menu-btn active" data-tab="dashboard">لوحة تحكم</button>
+      <button class="menu-btn" data-tab="phone">1️⃣ رقم الهاتف</button>
+      <button class="menu-btn" data-tab="scanner">2️⃣ فحص الشبكة</button>
+      <button class="menu-btn" data-tab="exif">3️⃣ حذف معلومات (EXIF)</button>
+      <button class="menu-btn" data-tab="url">4️⃣ فحص موارد URL</button>
+
+      <div style="margin-top:12px" class="small">
+        نسخة موقع تفاعلية — كل المعالجة محليّة في المتصفح. لا يتم رفع الصور أو الملفات إلى الخادم.
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="dashboard" class="card">
+        <h2 style="margin-top:0">لوحة التحكم</h2>
+        <div class="grid-3">
+          <div class="card small">
+            <strong>IP و MAC لكل جهاز</strong>
+            <div class="pre">عرض تجريبي — ربط مع Module Scanner لاحقًا</div>
+          </div>
+          <div class="card small">
+            <strong>تنبيهات النشاط</strong>
+            <div class="pre">لا توجد تنبيهات حاليًا — نفّذ فحصًا لرؤية محاكاة.</div>
+          </div>
+          <div class="card small">
+            <strong>الحسابات الاجتماعية</strong>
+            <div class="pre">سيعرض Social Media Finder نتائج عندما تبحث عن رقم.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="phone" class="card" style="display:none">
+        <h2 style="margin-top:0">بحث عن رقم هاتف</h2>
+        <div class="form-row">
+          <input id="phoneInput" class="input" placeholder="أدخل رقم الهاتف (مثال: +9677xxxxxxx)">
+          <button id="phoneSearch" class="btn">بحث</button>
+        </div>
+        <div id="phoneResult" style="margin-top:12px"></div>
+      </section>
+
+      <section id="scanner" class="card" style="display:none">
+        <h2 style="margin-top:0">فحص الشبكة (محاكاة)</h2>
+        <div class="form-row">
+          <input id="scanTarget" class="input" value="example.com">
+          <button id="runScan" class="btn">تشغيل الفحص</button>
+        </div>
+        <div id="scanResult" style="margin-top:12px"></div>
+      </section>
+
+      <section id="exif" class="card" style="display:none">
+        <h2 style="margin-top:0">حذف بيانات EXIF — المعالجة في المتصفح</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="fileInput" type="file" accept="image/*">
+          <button id="stripBtn" class="btn" disabled>إنشاء نسخة بدون EXIF</button>
+          <button id="downloadStripped" class="btn secondary" style="display:none">تنزيل النسخة</button>
+        </div>
+
+        <div id="fileInfo" style="margin-top:12px"></div>
+        <canvas id="exifCanvas" style="display:none"></canvas>
+      </section>
+
+      <section id="url" class="card" style="display:none">
+        <h2 style="margin-top:0">فحص موارد URL (محاكاة)</h2>
+        <div class="form-row">
+          <input id="urlInput" class="input" value="https://example.com">
+          <button id="urlScan" class="btn">فحص</button>
+        </div>
+        <div id="urlResult" style="margin-top:12px"></div>
+      </section>
+
+      <div class="card">
+        <h3 style="margin-top:0">سجل النشاط (محاكاة)</h3>
+        <div id="activityLog" class="pre" style="min-height:80px;max-height:200px;overflow:auto"></div>
+      </div>
+
+      <div class="footer small">ملحوظة أمنيّة: تُنشأ نسخة الصورة المعالجة محليًا عبر canvas — لا نحاول تجاوز إعدادات الخصوصية للمنصات.</div>
+    </main>
+  </div>
+</div>
+
+<script>
+// TAB handling
+document.querySelectorAll('.menu-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.menu-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('main section.card').forEach(sec=>sec.style.display='none');
+    const el = document.getElementById(tab);
+    if(el) el.style.display = 'block';
+  });
+});
+
+// Activity log
+function pushLog(s){ const el=document.getElementById('activityLog'); el.innerText = (new Date().toLocaleString())+' — '+s+'\\n' + el.innerText; }
+
+// Phone Lookup (simulation)
+document.getElementById('phoneSearch').addEventListener('click', ()=>{
+  const v = document.getElementById('phoneInput').value.trim();
+  if(!v){ alert('أدخل رقم هاتف'); return; }
+  const owner = Math.random()<0.45? 'محمّد علي' : 'غير معروف';
+  const social = [
+    {p:'Facebook',u:'user_'+v.slice(-4)},
+    {p:'Instagram',u:'insta_'+v.slice(-3)}
+  ];
+  const html = `<table class="table"><tr><td>الرقم</td><td>${v}</td></tr><tr><td>البلد</td><td>YEM</td></tr><tr><td>المالك</td><td>${owner}</td></tr><tr><td>حسابات</td><td>${social.map(s=>s.p+': '+s.u).join(' — ')}</td></tr></table>`;
+  document.getElementById('phoneResult').innerHTML = html;
+  pushLog('بحث عن رقم '+v+' — نتيجة محاكاة');
+});
+
+// Network Scanner (simulation)
+document.getElementById('runScan').addEventListener('click', async ()=>{
+  const t = document.getElementById('scanTarget').value.trim();
+  if(!t){ alert('أدخل هدفاً'); return; }
+  document.getElementById('scanResult').innerHTML = '<div class="small">جارٍ الفحص...</div>';
+  pushLog('بدء فحص الشبكة على '+t);
+  await new Promise(r=>setTimeout(r,1100));
+  const res = { hosts:[{host:t, openPorts:[22,80,443], risk:'medium'}] };
+  document.getElementById('scanResult').innerHTML = '<pre class="pre">'+JSON.stringify(res,null,2)+'</pre>';
+  pushLog('انتهى الفحص على '+t+' — نتائج محاكاة');
+});
+
+// URL Scanner (simulation)
+document.getElementById('urlScan').addEventListener('click', async ()=>{
+  const u = document.getElementById('urlInput').value.trim();
+  if(!u){ alert('أدخل URL'); return; }
+  pushLog('فحص URL: '+u);
+  document.getElementById('urlResult').innerHTML = '<div class="small">جارٍ الفحص...</div>';
+  await new Promise(r=>setTimeout(r,800));
+  const res = {url:u,status:200,notes:'محاكاة: لا توجد تهديدات'};
+  document.getElementById('urlResult').innerHTML = '<pre class="pre">'+JSON.stringify(res,null,2)+'</pre>';
+  pushLog('انتهى فحص URL: '+u);
+});
+
+// EXIF tool (processing in-browser via canvas)
+let currentFile = null;
+let strippedBlobUrl = null;
+const fileInput = document.getElementById('fileInput');
+const stripBtn = document.getElementById('stripBtn');
+const downloadBtn = document.getElementById('downloadStripped');
+const fileInfo = document.getElementById('fileInfo');
+const canvas = document.getElementById('exifCanvas');
+
+fileInput.addEventListener('change', ()=>{
+  const f = fileInput.files[0];
+  if(!f) return;
+  currentFile = f;
+  stripBtn.disabled = false;
+  fileInfo.innerHTML = `<table class="table"><tr><td>الاسم</td><td>${f.name}</td></tr><tr><td>الحجم</td><td>${f.size} bytes</td></tr><tr><td>النوع</td><td>${f.type}</td></tr></table><div style="margin-top:8px"><img id="preview" src="${URL.createObjectURL(f)}" style="max-width:400px;max-height:300px;border-radius:6px;display:block"></div>`;
+  pushLog('تم تحميل صورة: '+f.name);
+});
+
+stripBtn.addEventListener('click', ()=>{
+  if(!currentFile) return;
+  const img = new Image();
+  img.onload = ()=>{
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img,0,0);
+    canvas.toBlob((blob)=>{
+      if(strippedBlobUrl) URL.revokeObjectURL(strippedBlobUrl);
+      strippedBlobUrl = URL.createObjectURL(blob);
+      downloadBtn.style.display = 'inline-block';
+      downloadBtn.onclick = ()=>{ const a=document.createElement('a'); a.href=strippedBlobUrl; a.download = 'stripped_'+(currentFile?currentFile.name:'image.jpg'); document.body.appendChild(a); a.click(); a.remove(); };
+      pushLog('تم إنشاء نسخة من الصورة بدون EXIF (محليًا)');
+      alert('تم إنشاء نسخة بدون EXIF — استخدم زر "تنزيل النسخة" لحفظها.');
+    }, currentFile.type || 'image/jpeg', 0.95);
+  };
+  img.onerror = ()=> alert('فشل في تحميل الصورة محليًا.');
+  img.src = URL.createObjectURL(currentFile);
+});
+
+// Snapshot / copy functions
+document.getElementById('downloadSnapshot').addEventListener('click', ()=>{
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>مخطط نهائي — Snapshot</title></head><body><pre>${escapeHtml(diagram())}</pre></body></html>`;
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='mukhatat_snapshot.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  pushLog('تم تنزيل نسخة HTML للمخطط');
+});
+
+document.getElementById('copyDiagram').addEventListener('click', async ()=>{
+  try{ await navigator.clipboard.writeText(diagram()); alert('تم نسخ نص المخطط إلى الحافظة'); pushLog('نسخ نص المخطط'); }catch(e){ alert('فشل النسخ — تحقق صلاحيات المتصفح'); }
+});
+
+function diagram(){ return `┌─────────────────────────┐\n│  اختيار نوع البحث:      │\n│  1️⃣ رقم الهاتف          │ 2️⃣ فحص الشبكة │ 3️⃣ حذف معلومات │ 4️⃣ فحص موارد URL\n│  ▸ فلتر الدولة: [اليمن] │\n└───────────┬─────────────┘\n...` }
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// initialize: show dashboard
+document.querySelector('.menu-btn[data-tab="dashboard"]').click();
+</script>
+</body>
+</html>
